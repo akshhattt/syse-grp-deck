@@ -1,0 +1,1308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syse × Global Risk Predictor — Discovery Session</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg-white: #FFFFFF;
+            --bg-light: #F8FAFC;
+            --bg-warm: #F5F5F7;
+            --bg-dark: #111827;
+            --bg-darker: #0B0F1A;
+            --bg-card: #FFFFFF;
+            --bg-card-dark: rgba(255,255,255,0.06);
+
+            --text-dark: #111827;
+            --text-body: #374151;
+            --text-secondary: #64748B;
+            --text-muted: #94A3B8;
+            --text-white: #FFFFFF;
+
+            --accent-emerald: #059669;
+            --accent-emerald-light: #D1FAE5;
+            --accent-purple: #5856D6;
+            --accent-purple-light: #EDE9FE;
+            --accent-charcoal: #111827;
+            --accent-orange: #D97706;
+            --accent-orange-light: #FEF3C7;
+            --accent-rose: #E11D48;
+
+            --border-light: #E5E7EB;
+            --border-dark: rgba(255,255,255,0.1);
+
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.1);
+            --shadow-glow-emerald: 0 0 40px rgba(5,150,105,0.12);
+            --shadow-glow-purple: 0 0 40px rgba(88,86,214,0.12);
+
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-pill: 100px;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== SLIDE SYSTEM ========== */
+        .deck { width: 100vw; height: 100vh; position: relative; }
+
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 56px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateY(16px);
+            overflow-y: auto;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        /* ========== LIGHT & DARK SLIDE VARIANTS ========== */
+        .slide.light { background: var(--bg-white); color: var(--text-dark); }
+        .slide.light-alt { background: var(--bg-light); color: var(--text-dark); }
+        .slide.warm { background: var(--bg-warm); color: var(--text-dark); }
+        .slide.dark { background: var(--bg-dark); color: var(--text-white); }
+        .slide.darker { background: var(--bg-darker); color: var(--text-white); }
+
+        /* ========== NAVIGATION ========== */
+        .nav-controls {
+            position: fixed;
+            bottom: 28px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            z-index: 100;
+            background: var(--bg-white);
+            padding: 8px 20px;
+            border-radius: var(--radius-pill);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-md);
+        }
+
+        .dark .nav-controls,
+        .darker .nav-controls {
+            background: rgba(255,255,255,0.08);
+            border-color: var(--border-dark);
+            backdrop-filter: blur(16px);
+        }
+
+        .nav-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--border-light);
+            border-radius: 50%;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: var(--accent-charcoal);
+            color: white;
+            border-color: var(--accent-charcoal);
+        }
+
+        .nav-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+
+        .slide-counter {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 500;
+            min-width: 56px;
+            text-align: center;
+        }
+
+        .slide-dots { display: flex; gap: 5px; }
+
+        .slide-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--border-light);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .slide-dot.active {
+            background: var(--accent-charcoal);
+            width: 20px;
+            border-radius: 4px;
+        }
+
+        /* ========== PROGRESS BAR ========== */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-emerald), var(--accent-purple));
+            transition: width 0.4s ease;
+            z-index: 200;
+        }
+
+        /* ========== TYPOGRAPHY ========== */
+        .slide-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+            padding: 5px 14px;
+            border-radius: var(--radius-pill);
+        }
+
+        .label-emerald {
+            color: var(--accent-emerald);
+            background: var(--accent-emerald-light);
+        }
+
+        .label-purple {
+            color: var(--accent-purple);
+            background: var(--accent-purple-light);
+        }
+
+        .label-orange {
+            color: var(--accent-orange);
+            background: var(--accent-orange-light);
+        }
+
+        .label-dark {
+            color: var(--text-white);
+            background: rgba(255,255,255,0.1);
+        }
+
+        .slide-title {
+            font-size: 48px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            letter-spacing: -1.5px;
+        }
+
+        .slide-title .highlight-emerald { color: var(--accent-emerald); }
+        .slide-title .highlight-purple { color: var(--accent-purple); }
+
+        .slide-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary);
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 680px;
+        }
+
+        .dark .slide-subtitle,
+        .darker .slide-subtitle { color: var(--text-muted); }
+
+        h2.section-heading {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -1px;
+        }
+
+        /* ========== CARDS ========== */
+        .card-grid {
+            display: grid;
+            gap: 16px;
+            width: 100%;
+            max-width: 1120px;
+        }
+
+        .card-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+        .card-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+        .card-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+        .card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            transition: all 0.25s;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-3px);
+        }
+
+        .dark .card {
+            background: var(--bg-card-dark);
+            border-color: var(--border-dark);
+        }
+
+        .dark .card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+        .card-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-bottom: 14px;
+            color: white;
+        }
+
+        .card-icon.emerald { background: var(--accent-emerald); }
+        .card-icon.purple { background: var(--accent-purple); }
+        .card-icon.charcoal { background: var(--accent-charcoal); }
+        .card-icon.orange { background: var(--accent-orange); }
+        .card-icon.rose { background: var(--accent-rose); }
+
+        .card h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+        .card p { font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+        .dark .card p { color: var(--text-muted); }
+
+        /* ========== HERO SLIDE ========== */
+        .hero-content { text-align: center; max-width: 800px; }
+
+        .hero-logos {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .hero-logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-white);
+            letter-spacing: -0.5px;
+        }
+
+        .hero-x { font-size: 18px; color: var(--accent-emerald); font-weight: 400; }
+
+        .hero-title {
+            font-size: 60px;
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 20px;
+            letter-spacing: -2.5px;
+            color: var(--text-white);
+        }
+
+        .hero-subtitle {
+            font-size: 20px;
+            color: var(--text-muted);
+            margin-bottom: 12px;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .hero-meta { font-size: 13px; color: rgba(255,255,255,0.4); }
+        .hero-meta i { color: var(--accent-emerald); margin-right: 4px; }
+
+        /* ========== PROFILE ========== */
+        .profile-section {
+            display: flex;
+            gap: 36px;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1040px;
+        }
+
+        .profile-avatar {
+            width: 140px;
+            height: 140px;
+            border-radius: var(--radius-xl);
+            background: var(--accent-charcoal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: 800;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .profile-info { flex: 1; }
+        .profile-info h2 { font-size: 32px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.5px; }
+
+        .profile-role {
+            font-size: 15px;
+            color: var(--accent-emerald);
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .profile-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+
+        .profile-tag {
+            padding: 4px 12px;
+            border-radius: var(--radius-pill);
+            font-size: 12px;
+            font-weight: 600;
+            border: 1px solid;
+        }
+
+        .profile-tag.loc { color: var(--accent-emerald); border-color: #BBF7D0; background: #ECFDF5; }
+        .profile-tag.exp { color: var(--accent-purple); border-color: #DDD6FE; background: #F5F3FF; }
+        .profile-tag.lang { color: var(--accent-orange); border-color: #FDE68A; background: #FFFBEB; }
+
+        .profile-highlights {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .profile-highlight {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .profile-highlight i { color: var(--accent-emerald); margin-top: 2px; width: 14px; flex-shrink: 0; font-size: 12px; }
+
+        /* ========== PRODUCT SHOWCASE ========== */
+        .product-hero {
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            width: 100%;
+            max-width: 1040px;
+        }
+
+        .product-visual {
+            width: 160px;
+            height: 160px;
+            border-radius: var(--radius-xl);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 56px;
+            flex-shrink: 0;
+            color: white;
+        }
+
+        .product-details { flex: 1; }
+        .product-details h2 { font-size: 34px; font-weight: 800; margin-bottom: 2px; letter-spacing: -0.5px; }
+
+        .product-tagline {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .product-details > p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.65;
+            margin-bottom: 18px;
+        }
+
+        .dark .product-details > p { color: var(--text-muted); }
+
+        .product-stats { display: flex; gap: 28px; }
+
+        .product-stat { text-align: center; }
+
+        .product-stat-value {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .product-stat-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        /* ========== SYNERGY FLOW ========== */
+        .synergy-flow {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            width: 100%;
+            max-width: 1040px;
+            justify-content: center;
+            margin: 28px 0;
+        }
+
+        .synergy-node {
+            background: var(--bg-card-dark);
+            border: 1px solid var(--border-dark);
+            border-radius: var(--radius-lg);
+            padding: 20px 24px;
+            text-align: center;
+            min-width: 170px;
+        }
+
+        .synergy-node .icon { font-size: 24px; margin-bottom: 8px; }
+        .synergy-node h4 { font-size: 14px; font-weight: 700; color: var(--text-white); }
+        .synergy-node p { font-size: 11px; color: var(--text-muted); }
+
+        .synergy-arrow {
+            font-size: 18px;
+            color: var(--accent-emerald);
+            animation: arrowPulse 2s infinite;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { opacity: 0.4; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(3px); }
+        }
+
+        /* ========== FEATURE LIST ========== */
+        .feature-list { list-style: none; }
+
+        .feature-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-light);
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .dark .feature-list li { border-color: var(--border-dark); color: var(--text-muted); }
+        .feature-list li:last-child { border-bottom: none; }
+        .feature-list li i { color: var(--accent-emerald); margin-top: 3px; flex-shrink: 0; font-size: 12px; }
+
+        /* ========== VALUE GRID ========== */
+        .value-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 960px;
+            margin: 28px 0;
+        }
+
+        .value-item {
+            text-align: center;
+            padding: 24px 14px;
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+        }
+
+        .value-number {
+            font-size: 36px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            letter-spacing: -1px;
+        }
+
+        .value-number.emerald { color: var(--accent-emerald); }
+        .value-number.purple { color: var(--accent-purple); }
+        .value-number.charcoal { color: var(--text-dark); }
+        .value-number.orange { color: var(--accent-orange); }
+
+        .value-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+
+        /* ========== GRP FEATURES ========== */
+        .grp-features {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            width: 100%;
+            max-width: 1040px;
+            margin-top: 20px;
+        }
+
+        .grp-feature {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 18px;
+        }
+
+        .grp-feature h4 {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .grp-feature p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+
+        /* ========== PARTNERSHIP MODELS ========== */
+        .partnership-models {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 18px;
+            width: 100%;
+            max-width: 1040px;
+        }
+
+        .model-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .model-card.recommended {
+            border-color: var(--accent-emerald);
+            box-shadow: var(--shadow-glow-emerald);
+        }
+
+        .model-card.recommended::before {
+            content: 'RECOMMENDED';
+            position: absolute;
+            top: 14px;
+            right: -30px;
+            background: var(--accent-emerald);
+            color: white;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 4px 36px;
+            transform: rotate(45deg);
+            letter-spacing: 1px;
+        }
+
+        .model-card h3 { font-size: 20px; font-weight: 800; margin-bottom: 4px; letter-spacing: -0.3px; }
+        .model-card .model-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 14px; }
+
+        .model-card ul { list-style: none; text-align: left; margin-bottom: 12px; }
+
+        .model-card ul li {
+            font-size: 13px;
+            color: var(--text-secondary);
+            padding: 5px 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .model-card ul li i { color: var(--accent-emerald); font-size: 11px; }
+
+        /* ========== TABLE ========== */
+        .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+        .data-table th {
+            text-align: left;
+            padding: 10px 14px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 10px;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .data-table td {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--border-light);
+            color: var(--text-secondary);
+        }
+
+        .dark .data-table th { border-color: var(--border-dark); }
+        .dark .data-table td { border-color: var(--border-dark); color: var(--text-muted); }
+
+        /* ========== BADGES ========== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge.emerald { background: var(--accent-emerald-light); color: var(--accent-emerald); }
+        .badge.purple { background: var(--accent-purple-light); color: var(--accent-purple); }
+        .badge.orange { background: var(--accent-orange-light); color: var(--accent-orange); }
+        .badge.dark { background: #F3F4F6; color: var(--text-dark); }
+
+        /* ========== CTA BOX ========== */
+        .cta-box {
+            background: var(--bg-white);
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 32px 44px;
+            text-align: center;
+            max-width: 640px;
+            box-shadow: var(--shadow-md);
+        }
+
+        .cta-box h3 { font-size: 24px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px; }
+        .cta-box p { color: var(--text-secondary); margin-bottom: 20px; font-size: 14px; }
+
+        .cta-actions { display: flex; gap: 12px; justify-content: center; }
+
+        .cta-btn {
+            padding: 10px 24px;
+            border-radius: var(--radius-pill);
+            font-weight: 600;
+            font-size: 13px;
+            border: none;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            text-decoration: none;
+        }
+
+        .cta-btn.primary {
+            background: var(--accent-charcoal);
+            color: white;
+        }
+
+        .cta-btn.primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(17,24,39,0.25); }
+
+        .cta-btn.secondary {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            border: 1px solid var(--border-light);
+        }
+
+        .cta-btn.secondary:hover { background: var(--border-light); }
+
+        /* ========== ANIMATIONS ========== */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .slide.active .anim { animation: fadeInUp 0.45s ease forwards; opacity: 0; }
+        .slide.active .anim:nth-child(1) { animation-delay: 0.05s; }
+        .slide.active .anim:nth-child(2) { animation-delay: 0.12s; }
+        .slide.active .anim:nth-child(3) { animation-delay: 0.2s; }
+        .slide.active .anim:nth-child(4) { animation-delay: 0.28s; }
+        .slide.active .anim:nth-child(5) { animation-delay: 0.36s; }
+
+        .centered { text-align: center; }
+        .wide { width: 100%; max-width: 1120px; }
+
+        .keyboard-hint {
+            position: fixed;
+            bottom: 72px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.5;
+        }
+
+        .key {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 22px;
+            height: 18px;
+            border: 1px solid var(--border-light);
+            border-radius: 3px;
+            font-size: 9px;
+            background: var(--bg-light);
+        }
+    </style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="deck" id="deck">
+
+    <!-- ============ SLIDE 1: HERO ============ -->
+    <div class="slide darker active" data-slide="0">
+        <div class="hero-content">
+            <div class="hero-logos anim">
+                <span class="hero-logo-text">SYSE</span>
+                <span class="hero-x">×</span>
+                <span class="hero-logo-text">Global Risk Predictor</span>
+            </div>
+            <h1 class="hero-title anim">The Future of<br><span style="color: var(--accent-emerald);">Risk Intelligence</span></h1>
+            <p class="hero-subtitle anim">What happens when predictive risk models meet AI-native infrastructure and operational scale</p>
+            <div style="margin-top: 28px;" class="anim">
+                <p class="hero-meta"><i class="fas fa-calendar"></i> June 2026 &nbsp;&nbsp; <i class="fas fa-comments"></i> Discovery Session</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 2: WELCOME GILLES ============ -->
+    <div class="slide light" data-slide="1">
+        <div class="centered" style="margin-bottom: 28px;">
+            <div class="slide-label label-emerald anim"><i class="fas fa-user"></i> Welcome</div>
+            <h1 class="slide-title anim">Bienvenue, <span class="highlight-emerald">Gilles</span></h1>
+            <p class="slide-subtitle anim" style="margin: 0 auto;">We've studied your work in systemic risk modeling — from the Pentagon to the IMF, from Capgemini to founding Global Risk Predictor. Truly impressive, and we wanted to share what we're building on our side.</p>
+        </div>
+        <div class="profile-section anim">
+            <div class="profile-avatar">GL</div>
+            <div class="profile-info">
+                <h2>Gilles Legrand</h2>
+                <div class="profile-role">Founder & Principal Researcher — Global Risk Predictor & Dynamic Systems Research</div>
+                <div class="profile-tags">
+                    <span class="profile-tag loc"><i class="fas fa-map-pin"></i> Bordeaux</span>
+                    <span class="profile-tag exp"><i class="fas fa-brain"></i> Systemic Risk Modeling</span>
+                    <span class="profile-tag exp"><i class="fas fa-project-diagram"></i> Bayesian Networks</span>
+                    <span class="profile-tag lang"><i class="fas fa-language"></i> FR · EN · DE</span>
+                    <span class="profile-tag loc"><i class="fas fa-graduation-cap"></i> NEOMA Business School</span>
+                </div>
+                <div class="profile-highlights">
+                    <div class="profile-highlight"><i class="fas fa-shield-alt"></i> Pentagon crisis anticipation system design</div>
+                    <div class="profile-highlight"><i class="fas fa-globe"></i> IMF economic instability modeling</div>
+                    <div class="profile-highlight"><i class="fas fa-landmark"></i> French Joint Chiefs of Staff — COMANFOR</div>
+                    <div class="profile-highlight"><i class="fas fa-industry"></i> Veolia, Société Générale, EDF, RATP</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 3: OUR ECOSYSTEM ============ -->
+    <div class="slide light-alt" data-slide="2">
+        <div class="centered wide">
+            <div class="slide-label label-purple anim"><i class="fas fa-rocket"></i> Who We Are</div>
+            <h2 class="section-heading anim">The Syse Ecosystem</h2>
+            <p class="slide-subtitle anim" style="text-align: center; margin: 0 auto 32px;">Three products. One mission: Empower businesses with AI, intelligence & operational capacity.</p>
+
+            <div class="card-grid cols-3 anim">
+                <div class="card" style="border-top: 3px solid var(--accent-charcoal);">
+                    <div class="card-icon charcoal"><i class="fas fa-robot"></i></div>
+                    <h3>SYSE.ai</h3>
+                    <p style="color: var(--accent-charcoal); font-weight: 600; font-size: 12px; margin-bottom: 6px;">AI Agents Marketplace</p>
+                    <p>Browse, hire, and deploy AI agents for any business function. The future of work — ready to hire.</p>
+                </div>
+                <div class="card" style="border-top: 3px solid var(--accent-emerald);">
+                    <div class="card-icon emerald"><i class="fas fa-users-cog"></i></div>
+                    <h3>Sarca.ai</h3>
+                    <p style="color: var(--accent-emerald); font-weight: 600; font-size: 12px; margin-bottom: 6px;">Dedicated Operations Teams</p>
+                    <p>Offshore ops teams for 18+ industries. Go live in 14 days. Save 40–60% vs domestic hiring. No lock-in.</p>
+                </div>
+                <div class="card" style="border-top: 3px solid var(--accent-purple);">
+                    <div class="card-icon purple"><i class="fas fa-chart-bar"></i></div>
+                    <h3>Solomo.ai</h3>
+                    <p style="color: var(--accent-purple); font-weight: 600; font-size: 12px; margin-bottom: 6px;">Market Intelligence</p>
+                    <p>Screen 6,000+ listed companies, AI-powered annual report analysis, portfolio intelligence & smart screeners.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 4: SYSE DEEP DIVE ============ -->
+    <div class="slide dark" data-slide="3">
+        <div class="product-hero anim">
+            <div class="product-visual" style="background: var(--accent-charcoal); border: 1px solid var(--border-dark);">
+                <i class="fas fa-robot"></i>
+            </div>
+            <div class="product-details">
+                <div class="slide-label label-dark"><i class="fas fa-cube"></i> Product 1</div>
+                <h2>SYSE.ai</h2>
+                <div class="product-tagline" style="color: var(--accent-emerald);">AI Agents, Ready to Hire</div>
+                <p>A marketplace for pre-built AI agents that businesses can browse and deploy instantly. From customer service to data analysis, compliance to content — every function gets an AI teammate.</p>
+                <div class="product-stats">
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">AI</div>
+                        <div class="product-stat-label">Agent Platform</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">24/7</div>
+                        <div class="product-stat-label">Always-On</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">No Limit</div>
+                        <div class="product-stat-label">Scalable</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 5: SARCA DEEP DIVE ============ -->
+    <div class="slide light" data-slide="4">
+        <div class="product-hero anim">
+            <div class="product-visual" style="background: var(--accent-emerald);">
+                <i class="fas fa-users-cog"></i>
+            </div>
+            <div class="product-details">
+                <div class="slide-label label-emerald"><i class="fas fa-cube"></i> Product 2</div>
+                <h2>Sarca.ai</h2>
+                <div class="product-tagline" style="color: var(--accent-emerald);">Dedicated Offshore Operations Teams</div>
+                <p>Skilled operational capacity for growing businesses — operations, finance, sales, compliance & IT support. Each professional works exclusively for one client, not shared.</p>
+                <div class="product-stats">
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">14</div>
+                        <div class="product-stat-label">Days to Go Live</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">40-60%</div>
+                        <div class="product-stat-label">Cost Savings</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">18+</div>
+                        <div class="product-stat-label">Industries</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-emerald);">$30K+</div>
+                        <div class="product-stat-label">Annual Savings</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-grid cols-3 anim" style="margin-top: 28px; max-width: 1040px;">
+            <div class="card">
+                <h3><i class="fas fa-cog" style="color: var(--accent-emerald); margin-right: 5px; font-size: 14px;"></i> Operations</h3>
+                <p>Order processing, scheduling, CRM, email, customer support, 24/7 coverage</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-calculator" style="color: var(--accent-emerald); margin-right: 5px; font-size: 14px;"></i> Finance & Accounting</h3>
+                <p>AP/AR, invoicing, bookkeeping, collections, reconciliation, payroll</p>
+            </div>
+            <div class="card">
+                <h3><i class="fas fa-shield-alt" style="color: var(--accent-emerald); margin-right: 5px; font-size: 14px;"></i> Compliance & IT</h3>
+                <p>Audit prep, contract mgmt, helpdesk, system monitoring, database admin</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 6: SOLOMO DEEP DIVE ============ -->
+    <div class="slide warm" data-slide="5">
+        <div class="product-hero anim">
+            <div class="product-visual" style="background: var(--accent-purple);">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="product-details">
+                <div class="slide-label label-purple"><i class="fas fa-cube"></i> Product 3</div>
+                <h2>Solomo.ai</h2>
+                <div class="product-tagline" style="color: var(--accent-purple);">Market Intelligence Platform</div>
+                <p>AI-powered research platform for equities. Screen 6,000+ listed companies, analyze annual reports with AI for red flags & risks, build smart watchlists, and track portfolio concentration risk.</p>
+                <div class="product-stats">
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-purple);">6,000+</div>
+                        <div class="product-stat-label">Companies Tracked</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-purple);">40+</div>
+                        <div class="product-stat-label">Screening Params</div>
+                    </div>
+                    <div class="product-stat">
+                        <div class="product-stat-value" style="color: var(--accent-purple);">AI</div>
+                        <div class="product-stat-label">Report Analysis</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-grid cols-4 anim" style="margin-top: 24px; max-width: 1040px;">
+            <div class="card" style="padding: 18px;">
+                <h3 style="font-size: 14px;"><i class="fas fa-search-dollar" style="color: var(--accent-purple);"></i></h3>
+                <p style="font-size: 12px;">Advanced Screener with 40+ parameters</p>
+            </div>
+            <div class="card" style="padding: 18px;">
+                <h3 style="font-size: 14px;"><i class="fas fa-file-alt" style="color: var(--accent-purple);"></i></h3>
+                <p style="font-size: 12px;">AI Annual Report Analysis with red flag detection</p>
+            </div>
+            <div class="card" style="padding: 18px;">
+                <h3 style="font-size: 14px;"><i class="fas fa-briefcase" style="color: var(--accent-purple);"></i></h3>
+                <p style="font-size: 12px;">Portfolio Intelligence & rebalancing</p>
+            </div>
+            <div class="card" style="padding: 18px;">
+                <h3 style="font-size: 14px;"><i class="fas fa-exchange-alt" style="color: var(--accent-purple);"></i></h3>
+                <p style="font-size: 12px;">Bulk & Block Deal tracking in real-time</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 7: GLOBAL RISK PREDICTOR ============ -->
+    <div class="slide light-alt" data-slide="6">
+        <div class="centered wide">
+            <div class="slide-label label-orange anim"><i class="fas fa-chart-line"></i> Your Product</div>
+            <h2 class="section-heading anim">Global Risk Predictor</h2>
+            <p class="slide-subtitle anim" style="text-align: center; margin: 0 auto 24px;">Predictive Financial Risk Analysis — <strong style="color: var(--accent-orange);">92% Accuracy</strong> · Anticipate failures <strong style="color: var(--accent-orange);">14 months</strong> in advance</p>
+
+            <div class="grp-features anim">
+                <div class="grp-feature">
+                    <h4><i class="fas fa-shield-heart" style="color: var(--accent-orange);"></i> Resilience Score</h4>
+                    <p>Dynamic 0–1 evaluation of a company's ability to withstand economic shocks</p>
+                </div>
+                <div class="grp-feature">
+                    <h4><i class="fas fa-chart-pie" style="color: var(--accent-orange);"></i> Default Probability</h4>
+                    <p>1, 2, and 3-year default probability prediction with 92% precision</p>
+                </div>
+                <div class="grp-feature">
+                    <h4><i class="fas fa-power-off" style="color: var(--accent-rose);"></i> Kill Switch</h4>
+                    <p>Detects weak signals up to 20 months before a financial crisis emerges</p>
+                </div>
+                <div class="grp-feature">
+                    <h4><i class="fas fa-satellite-dish" style="color: var(--accent-orange);"></i> GRI Signal</h4>
+                    <p>Geopolitical Risk Intelligence — anticipates market shifts 30–45 days ahead</p>
+                </div>
+                <div class="grp-feature">
+                    <h4><i class="fas fa-globe-americas" style="color: var(--accent-orange);"></i> Country Resilience (CRI)</h4>
+                    <p>State-level shock absorption score (0–100) across economic, social & political pillars</p>
+                </div>
+                <div class="grp-feature">
+                    <h4><i class="fas fa-chart-simple" style="color: var(--accent-orange);"></i> Short Screener</h4>
+                    <p>Identifies stocks vulnerable to sharp declines based on valuation & momentum</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 8: WHY PARTNER ============ -->
+    <div class="slide dark" data-slide="7">
+        <div class="centered wide">
+            <div class="slide-label label-dark anim"><i class="fas fa-lightbulb"></i> The Bigger Picture</div>
+            <h2 class="section-heading anim" style="color: white;">What If We <span style="color: var(--accent-emerald);">Combined Forces?</span></h2>
+            <p class="slide-subtitle anim" style="text-align: center; margin: 0 auto 28px;">Your deep expertise in predictive risk meets our AI, operations, and market intelligence infrastructure</p>
+
+            <div class="synergy-flow anim">
+                <div class="synergy-node">
+                    <div class="icon"><i class="fas fa-brain" style="color: var(--accent-orange);"></i></div>
+                    <h4>GRP Intelligence</h4>
+                    <p>Risk scores, Kill Switch, GRI</p>
+                </div>
+                <div class="synergy-arrow"><i class="fas fa-plus"></i></div>
+                <div class="synergy-node">
+                    <div class="icon"><i class="fas fa-robot" style="color: var(--accent-emerald);"></i></div>
+                    <h4>Syse AI Agents</h4>
+                    <p>Automation & AI workforce</p>
+                </div>
+                <div class="synergy-arrow"><i class="fas fa-plus"></i></div>
+                <div class="synergy-node">
+                    <div class="icon"><i class="fas fa-users" style="color: var(--accent-emerald);"></i></div>
+                    <h4>Sarca Ops Teams</h4>
+                    <p>Human capacity at scale</p>
+                </div>
+                <div class="synergy-arrow"><i class="fas fa-plus"></i></div>
+                <div class="synergy-node">
+                    <div class="icon"><i class="fas fa-chart-bar" style="color: var(--accent-purple);"></i></div>
+                    <h4>Solomo Intelligence</h4>
+                    <p>Market data & screening</p>
+                </div>
+            </div>
+
+            <div class="card-grid cols-2 anim" style="max-width: 860px; margin: 0 auto;">
+                <div class="card">
+                    <h3><i class="fas fa-bullseye" style="color: var(--accent-emerald); margin-right: 6px;"></i> For GRP</h3>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> <strong>Market expansion</strong> — Solomo's 6,000+ company database as GRP data backbone</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Operational scale</strong> — Sarca provides analyst teams at 40–60% lower cost</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>AI distribution</strong> — Deploy GRP models as Syse agents for broader reach</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3><i class="fas fa-bullseye" style="color: var(--accent-purple); margin-right: 6px;"></i> For Syse</h3>
+                    <ul class="feature-list">
+                        <li><i class="fas fa-check-circle"></i> <strong>Financial risk layer</strong> — GRP's 92%-accuracy models enrich Solomo platform</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>European market access</strong> — Leverage Gilles' deep enterprise network</li>
+                        <li><i class="fas fa-check-circle"></i> <strong>Premium positioning</strong> — Pentagon/IMF-grade risk intelligence elevates brand</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 9: INTEGRATION OPPORTUNITIES ============ -->
+    <div class="slide light" data-slide="8">
+        <div class="centered wide">
+            <div class="slide-label label-emerald anim"><i class="fas fa-puzzle-piece"></i> Synergy Map</div>
+            <h2 class="section-heading anim">Integration Opportunities</h2>
+
+            <div class="card-grid cols-2 anim" style="margin-top: 20px;">
+                <div class="card" style="border-left: 3px solid var(--accent-charcoal);">
+                    <div class="card-icon charcoal"><i class="fas fa-plug"></i></div>
+                    <h3>GRP × Solomo Integration</h3>
+                    <p>Embed GRP's Resilience Score & Default Probability directly into Solomo's 6,000+ company screener. Investors get institutional-grade risk intelligence on their portfolios.</p>
+                </div>
+                <div class="card" style="border-left: 3px solid var(--accent-emerald);">
+                    <div class="card-icon emerald"><i class="fas fa-headset"></i></div>
+                    <h3>Sarca for GRP Operations</h3>
+                    <p>Dedicated Sarca analysts can run GRP models, monitor Kill Switch alerts, produce client reports, and handle onboarding — at a fraction of typical costs. Scale without adding headcount.</p>
+                </div>
+                <div class="card" style="border-left: 3px solid var(--accent-purple);">
+                    <div class="card-icon purple"><i class="fas fa-robot"></i></div>
+                    <h3>GRP as Syse AI Agent</h3>
+                    <p>Package GRP's Kill Switch & Short Screener as deployable AI agents on the Syse marketplace. Family offices & PE firms can "hire" risk intelligence on-demand.</p>
+                </div>
+                <div class="card" style="border-left: 3px solid var(--accent-orange);">
+                    <div class="card-icon orange"><i class="fas fa-globe-europe"></i></div>
+                    <h3>Cross-Market Distribution</h3>
+                    <p>Gilles' extensive enterprise network (Veolia, Suez, RATP, EDF, SocGen) opens doors for Sarca's operations model. GRP clients become Sarca prospects and vice versa.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 10: PARTNERSHIP MODELS ============ -->
+    <div class="slide warm" data-slide="9">
+        <div class="centered wide">
+            <div class="slide-label label-purple anim"><i class="fas fa-handshake-angle"></i> Partnership Models</div>
+            <h2 class="section-heading anim">How We Can Work Together</h2>
+            <p class="slide-subtitle anim" style="text-align: center; margin: 0 auto 28px;">Three flexible models — choose what fits best, or combine them</p>
+
+            <div class="partnership-models anim">
+                <div class="model-card">
+                    <div style="font-size: 28px; margin-bottom: 10px; color: var(--accent-charcoal);"><i class="fas fa-link"></i></div>
+                    <h3>Technology Integration</h3>
+                    <p class="model-desc">API-level partnership</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> GRP risk scores embedded in Solomo</li>
+                        <li><i class="fas fa-check"></i> White-label GRP for new markets</li>
+                        <li><i class="fas fa-check"></i> Revenue share on joint clients</li>
+                        <li><i class="fas fa-check"></i> Shared data infrastructure</li>
+                    </ul>
+                </div>
+                <div class="model-card recommended">
+                    <div style="font-size: 28px; margin-bottom: 10px; color: var(--accent-emerald);"><i class="fas fa-arrow-up-right-dots"></i></div>
+                    <h3>Strategic Alliance</h3>
+                    <p class="model-desc">Full ecosystem integration</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Tech integration + operations support</li>
+                        <li><i class="fas fa-check"></i> Sarca team dedicated to GRP ops</li>
+                        <li><i class="fas fa-check"></i> Joint go-to-market strategy</li>
+                        <li><i class="fas fa-check"></i> Co-branded product offering</li>
+                        <li><i class="fas fa-check"></i> GRP agents on Syse marketplace</li>
+                    </ul>
+                </div>
+                <div class="model-card">
+                    <div style="font-size: 28px; margin-bottom: 10px; color: var(--accent-purple);"><i class="fas fa-globe"></i></div>
+                    <h3>Channel Partnership</h3>
+                    <p class="model-desc">Distribution-focused</p>
+                    <ul>
+                        <li><i class="fas fa-check"></i> Syse distributes GRP globally</li>
+                        <li><i class="fas fa-check"></i> GRP distributes Sarca in EU</li>
+                        <li><i class="fas fa-check"></i> Referral commissions both ways</li>
+                        <li><i class="fas fa-check"></i> Joint marketing campaigns</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 11: COMBINED VALUE ============ -->
+    <div class="slide light" data-slide="10">
+        <div class="centered">
+            <div class="slide-label label-emerald anim"><i class="fas fa-gem"></i> Combined Value</div>
+            <h2 class="section-heading anim">Together, We Offer the <span class="highlight-emerald">Complete Stack</span></h2>
+
+            <div class="value-grid anim">
+                <div class="value-item">
+                    <div class="value-number orange">92%</div>
+                    <div class="value-label">Risk Prediction Accuracy</div>
+                </div>
+                <div class="value-item">
+                    <div class="value-number purple">6,000+</div>
+                    <div class="value-label">Companies Screened</div>
+                </div>
+                <div class="value-item">
+                    <div class="value-number emerald">14 Days</div>
+                    <div class="value-label">Ops Team Go-Live</div>
+                </div>
+                <div class="value-item">
+                    <div class="value-number charcoal">AI + Human</div>
+                    <div class="value-label">Hybrid Intelligence</div>
+                </div>
+            </div>
+
+            <div class="card anim" style="max-width: 760px; margin: 0 auto; text-align: left;">
+                <h3 style="margin-bottom: 12px;"><i class="fas fa-layers" style="color: var(--accent-emerald); margin-right: 6px;"></i> The Full Stack for Financial Intelligence</h3>
+                <table class="data-table">
+                    <thead>
+                        <tr><th>Layer</th><th>Capability</th><th>Provider</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="badge orange"><i class="fas fa-brain"></i> Intelligence</span></td>
+                            <td>Risk scoring, default prediction, Kill Switch, GRI Signal</td>
+                            <td><strong>GRP</strong></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge purple"><i class="fas fa-database"></i> Data</span></td>
+                            <td>6,000+ company financials, screener, annual reports</td>
+                            <td><strong>Solomo</strong></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge dark"><i class="fas fa-robot"></i> Automation</span></td>
+                            <td>AI agents for analysis, monitoring, client delivery</td>
+                            <td><strong>Syse</strong></td>
+                        </tr>
+                        <tr>
+                            <td><span class="badge emerald"><i class="fas fa-users"></i> Operations</span></td>
+                            <td>Dedicated analysts, client support, report generation</td>
+                            <td><strong>Sarca</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ SLIDE 12: NEXT STEPS ============ -->
+    <div class="slide darker" data-slide="11">
+        <div class="centered">
+            <div class="slide-label label-dark anim"><i class="fas fa-route"></i> Next Steps</div>
+            <h2 class="section-heading anim" style="color: white; font-size: 40px;">Let's Build This <span style="color: var(--accent-emerald);">Together</span></h2>
+
+            <div class="card-grid cols-3 anim" style="max-width: 860px; margin: 28px auto;">
+                <div class="card" style="text-align: center; background: var(--bg-card-dark); border-color: var(--border-dark);">
+                    <div style="font-size: 32px; margin-bottom: 10px; color: var(--accent-emerald);">01</div>
+                    <h3 style="color: white;">Technical Deep Dive</h3>
+                    <p>API capabilities review, data format alignment, integration feasibility</p>
+                </div>
+                <div class="card" style="text-align: center; background: var(--bg-card-dark); border-color: var(--border-dark);">
+                    <div style="font-size: 32px; margin-bottom: 10px; color: var(--accent-purple);">02</div>
+                    <h3 style="color: white;">Pilot Project</h3>
+                    <p>GRP scores on 50 companies via Solomo as proof of concept</p>
+                </div>
+                <div class="card" style="text-align: center; background: var(--bg-card-dark); border-color: var(--border-dark);">
+                    <div style="font-size: 32px; margin-bottom: 10px; color: var(--accent-orange);">03</div>
+                    <h3 style="color: white;">Partnership Agreement</h3>
+                    <p>Define commercial terms, revenue share, exclusivity & go-to-market plan</p>
+                </div>
+            </div>
+
+            <div class="cta-box anim" style="background: var(--bg-card-dark); border-color: var(--border-dark);">
+                <h3 style="color: white;">Ready to Explore Further?</h3>
+                <p style="color: var(--text-muted);">We're excited about the possibilities, Gilles. Let's define the path forward together.</p>
+                <div class="cta-actions">
+                    <a href="mailto:gilleslegrand@globalriskpredictor.com" class="cta-btn primary" style="background: var(--accent-emerald);"><i class="fas fa-envelope"></i> Let's Connect</a>
+                    <a href="https://www.globalriskpredictor.com" class="cta-btn secondary" style="background: rgba(255,255,255,0.06); color: white; border-color: var(--border-dark);" target="_blank"><i class="fas fa-external-link-alt"></i> Visit GRP</a>
+                </div>
+            </div>
+
+            <div style="margin-top: 28px;" class="anim">
+                <p style="color: rgba(255,255,255,0.3); font-size: 13px;">
+                    syse.ai &nbsp;·&nbsp; sarca.ai &nbsp;·&nbsp; solomo.ai
+                </p>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- NAVIGATION -->
+<div class="nav-controls">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)"><i class="fas fa-chevron-left"></i></button>
+    <div class="slide-dots" id="slideDots"></div>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button class="nav-btn" id="nextBtn" onclick="navigate(1)"><i class="fas fa-chevron-right"></i></button>
+</div>
+
+<div class="keyboard-hint" id="keyHint">
+    <span class="key">←</span> <span class="key">→</span> to navigate
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const totalSlides = slides.length;
+    const dotsContainer = document.getElementById('slideDots');
+    const counter = document.getElementById('slideCounter');
+    const progressBar = document.getElementById('progressBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const keyHint = document.getElementById('keyHint');
+
+    for (let i = 0; i < totalSlides; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'slide-dot' + (i === 0 ? ' active' : '');
+        dot.onclick = () => goToSlide(i);
+        dotsContainer.appendChild(dot);
+    }
+
+    function goToSlide(index) {
+        if (index < 0 || index >= totalSlides || index === currentSlide) return;
+        slides[currentSlide].classList.remove('active');
+        currentSlide = index;
+        slides[currentSlide].classList.add('active');
+
+        counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+        progressBar.style.width = `${((currentSlide + 1) / totalSlides) * 100}%`;
+
+        document.querySelectorAll('.slide-dot').forEach((dot, i) => {
+            dot.classList.toggle('active', i === currentSlide);
+        });
+
+        prevBtn.disabled = currentSlide === 0;
+        nextBtn.disabled = currentSlide === totalSlides - 1;
+
+        // Adapt nav style to slide background
+        const nav = document.querySelector('.nav-controls');
+        const isOnDark = slides[currentSlide].classList.contains('dark') || slides[currentSlide].classList.contains('darker');
+        nav.style.background = isOnDark ? 'rgba(255,255,255,0.06)' : '#fff';
+        nav.style.borderColor = isOnDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB';
+        prevBtn.style.background = isOnDark ? 'rgba(255,255,255,0.08)' : '#fff';
+        prevBtn.style.borderColor = isOnDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB';
+        prevBtn.style.color = isOnDark ? '#fff' : '#111827';
+        nextBtn.style.background = isOnDark ? 'rgba(255,255,255,0.08)' : '#fff';
+        nextBtn.style.borderColor = isOnDark ? 'rgba(255,255,255,0.1)' : '#E5E7EB';
+        nextBtn.style.color = isOnDark ? '#fff' : '#111827';
+        counter.style.color = isOnDark ? 'rgba(255,255,255,0.4)' : '#94A3B8';
+
+        document.querySelectorAll('.slide-dot').forEach(dot => {
+            if (!dot.classList.contains('active')) {
+                dot.style.background = isOnDark ? 'rgba(255,255,255,0.15)' : '#E5E7EB';
+            } else {
+                dot.style.background = isOnDark ? '#fff' : '#111827';
+            }
+        });
+
+        if (keyHint) keyHint.style.opacity = '0';
+    }
+
+    function navigate(dir) { goToSlide(currentSlide + dir); }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); navigate(1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); navigate(-1); }
+        if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+        if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+    });
+
+    let touchX = 0;
+    document.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; });
+    document.addEventListener('touchend', (e) => {
+        const d = touchX - e.changedTouches[0].clientX;
+        if (Math.abs(d) > 50) navigate(d > 0 ? 1 : -1);
+    });
+
+    prevBtn.disabled = true;
+    progressBar.style.width = `${(1 / totalSlides) * 100}%`;
+</script>
+
+</body>
+</html>
